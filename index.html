@@ -1,0 +1,896 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>5 Aralık • Dünya Kahve Günün Kutlu Olsun Barbie Engineer</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-top: #FDF8F3;
+            --bg-bottom: #F3E5D8;
+            --espresso: #3D241C;
+            --mocha: #6A4537;
+            --latte: #C79A73;
+            --cream: #FFFDF9;
+            --pink-soft: #F4B4C2;
+            --pink-deep: #E48CA0;
+            --pink-mist: #FCE9EE;
+            --sage: #8CC5A2;
+            --amber: #F5A64A;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+        }
+
+        html, body {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            font-family: 'Quicksand', sans-serif;
+            background: radial-gradient(circle at 50% 25%, var(--bg-top) 0%, var(--bg-bottom) 100%);
+            color: var(--espresso);
+        }
+
+        /* Ambient warm glow behind the scene */
+        .ambient-glow {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            background:
+                radial-gradient(circle at 20% 20%, rgba(244, 180, 194, 0.22) 0%, transparent 45%),
+                radial-gradient(circle at 82% 75%, rgba(199, 154, 115, 0.18) 0%, transparent 50%);
+            z-index: 0;
+        }
+
+        /* Main viewport wrapper */
+        .app-shell {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            z-index: 1;
+        }
+
+        /* Final Reveal Header (Stage 4) */
+        .celebration-header {
+            position: fixed;
+            top: clamp(22px, 6vh, 56px);
+            left: 50%;
+            transform: translateX(-50%) translateY(-20px);
+            width: min(92vw, 460px);
+            text-align: center;
+            z-index: 30;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1),
+                        transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .celebration-header.visible {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+            pointer-events: auto;
+        }
+
+        .date-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 14px;
+            border-radius: 999px;
+            background: rgba(255, 253, 249, 0.88);
+            border: 1.5px solid rgba(228, 140, 160, 0.45);
+            box-shadow: 0 6px 18px rgba(61, 36, 28, 0.06);
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--mocha);
+            margin-bottom: 12px;
+        }
+
+        .date-pill-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: var(--pink-deep);
+        }
+
+        .main-heading {
+            font-family: 'Fredoka', sans-serif;
+            font-size: clamp(1.5rem, 5.8vw, 2.15rem);
+            font-weight: 600;
+            line-height: 1.2;
+            color: var(--espresso);
+            text-shadow: 0 2px 12px rgba(255, 253, 249, 0.9);
+            margin-bottom: 6px;
+        }
+
+        .barbie-highlight {
+            display: inline-block;
+            font-family: 'Fredoka', sans-serif;
+            font-size: clamp(1.45rem, 5.5vw, 2.05rem);
+            font-weight: 700;
+            color: var(--pink-deep);
+            background: linear-gradient(120deg, #E48CA0 0%, #D9728B 55%, #C7826B 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            filter: drop-shadow(0 2px 8px rgba(228, 140, 160, 0.25));
+        }
+
+        /* Responsive Stage Container */
+        .stage-container {
+            position: relative;
+            width: min(94vw, 440px);
+            aspect-ratio: 440 / 500;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Zoomable Scene Layer */
+        .scene {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            transform-origin: 55.7% 72%;
+            transition: transform 1.45s cubic-bezier(0.32, 0.04, 0.18, 1);
+            will-change: transform;
+        }
+
+        .scene.zoomed {
+            transform: scale(2.15) translate(0%, -4%);
+        }
+
+        .scene-svg {
+            width: 100%;
+            height: 100%;
+            overflow: visible;
+            display: block;
+        }
+
+        /* Machine Animations */
+        @keyframes machineGrind {
+            0%, 100% { transform: translate(0, 0) rotate(0deg); }
+            20% { transform: translate(-2px, 1px) rotate(-0.4deg); }
+            40% { transform: translate(2px, -1px) rotate(0.4deg); }
+            60% { transform: translate(-1.5px, -1px) rotate(-0.3deg); }
+            80% { transform: translate(1.5px, 1px) rotate(0.3deg); }
+        }
+
+        #machineGroup.grinding {
+            animation: machineGrind 0.14s linear infinite;
+            transform-origin: 265px 380px;
+        }
+
+        @keyframes gearSpin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        #machineGear {
+            transform-origin: 318px 186px;
+        }
+
+        #machineGear.spinning {
+            animation: gearSpin 0.9s linear infinite;
+        }
+
+        /* Hopper Glow when bean is near */
+        #hopperGlow {
+            opacity: 0;
+            transition: opacity 0.25s ease;
+        }
+        #hopperGlow.active {
+            opacity: 1;
+        }
+
+        /* Coffee ground particles falling inside hopper */
+        @keyframes groundFall {
+            0% { transform: translateY(0px) scale(0.8); opacity: 0; }
+            20% { opacity: 0.95; }
+            100% { transform: translateY(34px) scale(1); opacity: 0; }
+        }
+
+        .ground-particle {
+            opacity: 0;
+        }
+
+        .grinding-particles .ground-particle {
+            animation: groundFall 0.45s ease-in infinite;
+        }
+        .grinding-particles .gp-2 { animation-delay: 0.12s; }
+        .grinding-particles .gp-3 { animation-delay: 0.24s; }
+        .grinding-particles .gp-4 { animation-delay: 0.34s; }
+        .grinding-particles .gp-5 { animation-delay: 0.06s; }
+
+        /* Pouring Stream */
+        #coffeeStream {
+            opacity: 0;
+            transition: opacity 0.2s ease;
+        }
+        #coffeeStream.pouring {
+            opacity: 1;
+        }
+
+        @keyframes streamShimmer {
+            0%, 100% { stroke-dashoffset: 0; }
+            50% { stroke-dashoffset: 16; }
+        }
+        #streamHighlight {
+            stroke-dasharray: 8 10;
+            animation: streamShimmer 0.55s linear infinite;
+        }
+
+        /* Splash droplets while pouring */
+        @keyframes splashPop {
+            0% { transform: translate(0, 0) scale(0.4); opacity: 0; }
+            30% { opacity: 0.95; }
+            100% { transform: translate(var(--sx, 8px), var(--sy, -14px)) scale(0.2); opacity: 0; }
+        }
+        .splash-drop {
+            opacity: 0;
+        }
+        .splashing .splash-drop {
+            animation: splashPop 0.55s ease-out infinite;
+        }
+        .splashing .sd-2 { animation-delay: 0.18s; }
+        .splashing .sd-3 { animation-delay: 0.34s; }
+
+        /* Rising Steam Curls (Stage 4) */
+        @keyframes steamCurl {
+            0% { transform: translateY(10px) scaleX(0.95); opacity: 0; }
+            25% { opacity: 0.65; }
+            75% { opacity: 0.35; }
+            100% { transform: translateY(-28px) scaleX(1.1); opacity: 0; }
+        }
+
+        #steamGroup {
+            opacity: 0;
+            transition: opacity 0.8s ease;
+        }
+        #steamGroup.active {
+            opacity: 1;
+        }
+        #steamGroup.active .steam-path {
+            animation: steamCurl 3.2s ease-in-out infinite;
+            transform-origin: center bottom;
+        }
+        #steamGroup.active .steam-2 { animation-delay: 1.05s; }
+        #steamGroup.active .steam-3 { animation-delay: 2.1s; }
+
+        /* Floating Sparkles (Stage 4 - NO hearts) */
+        @keyframes sparkleTwinkle {
+            0%, 100% { transform: scale(0.75) rotate(0deg); opacity: 0.35; }
+            50% { transform: scale(1.18) rotate(18deg); opacity: 1; }
+        }
+
+        #sparklesGroup {
+            opacity: 0;
+            transition: opacity 0.9s ease 0.3s;
+        }
+        #sparklesGroup.active {
+            opacity: 1;
+        }
+        #sparklesGroup.active .sparkle {
+            animation: sparkleTwinkle 2.6s ease-in-out infinite;
+            transform-box: fill-box;
+            transform-origin: center;
+        }
+        #sparklesGroup.active .sp-2 { animation-delay: 0.7s; }
+        #sparklesGroup.active .sp-3 { animation-delay: 1.4s; }
+        #sparklesGroup.active .sp-4 { animation-delay: 2.0s; }
+
+        /* Hint Arrow & Text */
+        #hintGroup {
+            transition: opacity 0.35s ease;
+        }
+        #hintGroup.hidden {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        @keyframes dashFlow {
+            to { stroke-dashoffset: -24; }
+        }
+        #hintArrowPath {
+            stroke-dasharray: 6 6;
+            animation: dashFlow 1.2s linear infinite;
+        }
+
+        /* Draggable Kawaii Coffee Bean (HTML overlay for silky pointer dragging) */
+        .bean-wrapper {
+            position: absolute;
+            left: 11%;
+            top: 66%;
+            width: 17.5%;
+            aspect-ratio: 1 / 1;
+            z-index: 20;
+            touch-action: none;
+            cursor: grab;
+            will-change: transform;
+            transition: opacity 0.25s ease;
+        }
+
+        .bean-wrapper:active,
+        .bean-wrapper.dragging {
+            cursor: grabbing;
+        }
+
+        @keyframes beanFloat {
+            0%, 100% { transform: translateY(0px) rotate(-5deg); }
+            50% { transform: translateY(-9px) rotate(5deg); }
+        }
+
+        .bean-inner {
+            width: 100%;
+            height: 100%;
+            animation: beanFloat 2.4s ease-in-out infinite;
+            filter: drop-shadow(0 8px 12px rgba(61, 36, 28, 0.16));
+            transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .bean-wrapper.dragging .bean-inner {
+            animation: none;
+            transform: scale(1.14) rotate(8deg);
+            filter: drop-shadow(0 16px 20px rgba(61, 36, 28, 0.22));
+        }
+
+        @keyframes beanDropIntoHopper {
+            0% { transform: scale(1.05) rotate(10deg); opacity: 1; }
+            60% { transform: translateY(26px) scale(0.75) rotate(140deg); opacity: 0.9; }
+            100% { transform: translateY(48px) scale(0.3) rotate(260deg); opacity: 0; }
+        }
+
+        .bean-wrapper.dropping .bean-inner {
+            animation: beanDropIntoHopper 0.55s cubic-bezier(0.45, 0, 0.85, 0.45) forwards;
+        }
+
+        /* Subtle Status Text below the machine */
+        .status-caption {
+            position: fixed;
+            bottom: clamp(22px, 5vh, 42px);
+            left: 50%;
+            transform: translateX(-50%);
+            padding: 8px 18px;
+            border-radius: 999px;
+            background: rgba(255, 253, 249, 0.82);
+            border: 1px solid rgba(199, 154, 115, 0.3);
+            box-shadow: 0 6px 20px rgba(61, 36, 28, 0.06);
+            font-size: 13.5px;
+            font-weight: 700;
+            color: var(--mocha);
+            z-index: 25;
+            transition: opacity 0.4s ease, transform 0.4s ease;
+            white-space: nowrap;
+        }
+
+        .status-caption.hidden {
+            opacity: 0;
+            transform: translateX(-50%) translateY(10px);
+            pointer-events: none;
+        }
+
+        /* Unobtrusive Replay Button (Stage 4) */
+        .replay-btn {
+            position: fixed;
+            bottom: 18px;
+            right: 18px;
+            z-index: 35;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 9px 15px;
+            border-radius: 999px;
+            border: 1.5px solid rgba(199, 154, 115, 0.45);
+            background: rgba(255, 253, 249, 0.88);
+            backdrop-filter: blur(6px);
+            color: var(--mocha);
+            font-family: 'Quicksand', sans-serif;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 6px 18px rgba(61, 36, 28, 0.08);
+            opacity: 0;
+            transform: translateY(10px);
+            pointer-events: none;
+            transition: opacity 0.5s ease, transform 0.5s ease, background 0.2s ease;
+        }
+
+        .replay-btn.visible {
+            opacity: 1;
+            transform: translateY(0);
+            pointer-events: auto;
+        }
+
+        .replay-btn:hover {
+            background: #FFFFFF;
+            border-color: var(--pink-deep);
+            color: var(--espresso);
+        }
+
+        .replay-btn:active {
+            transform: scale(0.96);
+        }
+    </style>
+</head>
+<body>
+    <div class="ambient-glow" aria-hidden="true"></div>
+
+    <!-- Stage 4: Celebratory Header -->
+    <header id="celebrationHeader" class="celebration-header" aria-live="polite">
+        <div class="date-pill">
+            <span class="date-pill-dot"></span>
+            <span>5 Aralık</span>
+        </div>
+        <h1 class="main-heading">Dünya Kahve Günün Kutlu Olsun</h1>
+        <div class="barbie-highlight">Barbie Engineer ✨</div>
+    </header>
+
+    <main class="app-shell">
+        <div id="stageContainer" class="stage-container">
+            <div id="scene" class="scene">
+                <!-- Main Interactive Tabletop SVG -->
+                <svg class="scene-svg" viewBox="0 0 440 500" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <defs>
+                        <!-- Soft Hopper Glow Gradient -->
+                        <radialGradient id="hopperGlowGrad" cx="50%" cy="50%" r="50%">
+                            <stop offset="0%" stop-color="#F4B4C2" stop-opacity="0.65"/>
+                            <stop offset="100%" stop-color="#F4B4C2" stop-opacity="0"/>
+                        </radialGradient>
+
+                        <!-- Coffee Liquid Gradient -->
+                        <linearGradient id="coffeeLiquidGrad" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0%" stop-color="#5B3426"/>
+                            <stop offset="100%" stop-color="#351C14"/>
+                        </linearGradient>
+
+                        <!-- Glass Mug Inner Clip Path -->
+                        <clipPath id="mugInnerClip">
+                            <path d="M214 333 H276 V374 C276 386 265 395 252 395 H238 C225 395 214 386 214 374 V333 Z"/>
+                        </clipPath>
+
+                        <!-- Hopper Inner Clip Path -->
+                        <clipPath id="hopperClip">
+                            <path d="M224 88 H306 L296 138 H234 L224 88 Z"/>
+                        </clipPath>
+                    </defs>
+
+                    <!-- Tabletop Counter -->
+                    <rect x="20" y="418" width="400" height="16" rx="8" fill="#E8D5C4"/>
+                    <rect x="34" y="434" width="372" height="10" rx="5" fill="#DCC3AE" opacity="0.55"/>
+
+                    <!-- Hint Curved Arrow (Bean -> Hopper) -->
+                    <g id="hintGroup">
+                        <path id="hintArrowPath" d="M90 318 C75 215, 130 125, 206 112" stroke="#C79A73" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+                        <path d="M198 104 L211 111 L200 121" stroke="#C79A73" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+                    </g>
+
+                    <!-- Soft Glow around Hopper when bean is dragged close -->
+                    <ellipse id="hopperGlow" cx="265" cy="112" rx="64" ry="42" fill="url(#hopperGlowGrad)"/>
+
+                    <!-- ==================== COFFEE MACHINE ==================== -->
+                    <g id="machineGroup">
+                        <!-- Machine Shadow on Counter -->
+                        <ellipse cx="268" cy="419" rx="102" ry="9" fill="#C9AE97" opacity="0.5"/>
+
+                        <!-- Top Clear Bean Hopper -->
+                        <path d="M222 86 H308 L298 140 H232 L222 86 Z" fill="rgba(255, 253, 249, 0.55)" stroke="#C79A73" stroke-width="2.5" stroke-linejoin="round"/>
+                        <!-- Hopper Rim -->
+                        <ellipse cx="265" cy="86" rx="43" ry="7" fill="#FFFDF9" stroke="#C79A73" stroke-width="2.5"/>
+                        <ellipse cx="265" cy="86" rx="35" ry="4" fill="#F3E5D8"/>
+
+                        <!-- Falling Coffee Ground Particles (Stage 2) -->
+                        <g id="groundParticles" clip-path="url(#hopperClip)">
+                            <circle class="ground-particle gp-1" cx="250" cy="100" r="3" fill="#4E2E22"/>
+                            <circle class="ground-particle gp-2" cx="265" cy="96" r="2.5" fill="#3D241C"/>
+                            <circle class="ground-particle gp-3" cx="278" cy="102" r="3.2" fill="#5D3A2C"/>
+                            <circle class="ground-particle gp-4" cx="258" cy="106" r="2.2" fill="#3D241C"/>
+                            <circle class="ground-particle gp-5" cx="272" cy="98" r="2.6" fill="#4E2E22"/>
+                        </g>
+
+                        <!-- Hopper Base Collar -->
+                        <rect x="228" y="138" width="74" height="12" rx="5" fill="#E48CA0"/>
+
+                        <!-- Main Machine Body (Right Back Pillar) -->
+                        <rect x="292" y="150" width="66" height="252" rx="18" fill="#FCE9EE" stroke="#E48CA0" stroke-width="2.5"/>
+                        <!-- Chic Cream Side Accent Panel -->
+                        <rect x="304" y="218" width="42" height="162" rx="12" fill="#FFFDF9" opacity="0.85"/>
+
+                        <!-- Top Head Unit (Cream + Pastel Pink) -->
+                        <rect x="180" y="148" width="178" height="72" rx="22" fill="#FFFDF9" stroke="#D8B8A0" stroke-width="2.5"/>
+                        <!-- Pastel Pink Accent Stripe -->
+                        <path d="M182 198 H356 V202 C356 212 348 218 338 218 H200 C190 218 182 212 182 202 V198 Z" fill="#F4B4C2"/>
+
+                        <!-- Tiny Status Indicator Light -->
+                        <circle id="statusLight" cx="212" cy="184" r="6.5" fill="#D9C7B8" stroke="#FFFDF9" stroke-width="2"/>
+
+                        <!-- Cute Decorative Dials / Buttons -->
+                        <rect x="234" y="177" width="38" height="14" rx="7" fill="#F3E5D8" stroke="#D8B8A0" stroke-width="1.5"/>
+                        <circle cx="243" cy="184" r="3" fill="#E48CA0"/>
+                        <circle cx="253" cy="184" r="3" fill="#C79A73"/>
+                        <circle cx="263" cy="184" r="3" fill="#C79A73"/>
+
+                        <!-- Tiny Spinning Engineering Gear Indicator -->
+                        <g id="machineGear">
+                            <circle cx="318" cy="186" r="11" fill="#FCE9EE" stroke="#E48CA0" stroke-width="2"/>
+                            <path d="M318 171 V175 M318 197 V201 M303 186 H307 M329 186 H333 M307.4 175.4 L310.2 178.2 M325.8 193.8 L328.6 196.6 M307.4 196.6 L310.2 193.8 M325.8 178.2 L328.6 175.4" stroke="#E48CA0" stroke-width="2.4" stroke-linecap="round"/>
+                            <circle cx="318" cy="186" r="4" fill="#FFFDF9" stroke="#E48CA0" stroke-width="1.8"/>
+                        </g>
+
+                        <!-- Spout / Portafilter Assembly -->
+                        <rect x="224" y="220" width="42" height="14" rx="5" fill="#6A4537"/>
+                        <path d="M236 234 H254 L250 246 H240 L236 234 Z" fill="#4E2E22"/>
+
+                        <!-- Base & Drip Tray -->
+                        <rect x="174" y="396" width="190" height="22" rx="10" fill="#FFFDF9" stroke="#D8B8A0" stroke-width="2.5"/>
+                        <rect x="190" y="396" width="114" height="7" rx="3.5" fill="#C79A73" opacity="0.55"/>
+                    </g>
+
+                    <!-- ==================== POURING STREAM (Stage 3) ==================== -->
+                    <g id="coffeeStream">
+                        <line x1="245" y1="245" x2="245" y2="390" stroke="#4A271B" stroke-width="7.5" stroke-linecap="round"/>
+                        <line id="streamHighlight" x1="243.5" y1="248" x2="243.5" y2="386" stroke="#8C5941" stroke-width="2" stroke-linecap="round"/>
+                    </g>
+
+                    <!-- ==================== CUTE CLEAR DOUBLE-WALLED GLASS MUG ==================== -->
+                    <g id="mugGroup">
+                        <!-- Mug Handle -->
+                        <path d="M282 338 C300 338, 304 352, 300 365 C296 377, 288 380, 279 379" stroke="rgba(255, 253, 249, 0.9)" stroke-width="8" stroke-linecap="round" fill="none"/>
+                        <path d="M282 338 C300 338, 304 352, 300 365 C296 377, 288 380, 279 379" stroke="#D8B8A0" stroke-width="2.2" stroke-linecap="round" fill="none"/>
+
+                        <!-- Outer Glass Wall -->
+                        <path d="M208 326 H282 V376 C282 391 270 401 255 401 H235 C220 401 208 391 208 376 V326 Z" fill="rgba(255, 253, 249, 0.52)" stroke="#D8B8A0" stroke-width="2.4"/>
+
+                        <!-- Rising Coffee Liquid + Creamy Köpük Layer (Clipped inside inner glass wall) -->
+                        <g clip-path="url(#mugInnerClip)">
+                            <g id="liquidLevelGroup" transform="translate(0, 72)">
+                                <!-- Rich Dark Coffee Body -->
+                                <rect x="210" y="335" width="70" height="72" fill="url(#coffeeLiquidGrad)"/>
+                                <!-- Creamy Latte / Köpük Top Layer -->
+                                <rect x="210" y="328" width="70" height="10" rx="4" fill="#E8C7A8"/>
+                                <ellipse cx="245" cy="329" rx="31" ry="4" fill="#F5DFC9"/>
+                            </g>
+                        </g>
+
+                        <!-- Tiny Splash Droplets while pouring -->
+                        <g id="splashGroup">
+                            <circle class="splash-drop sd-1" cx="242" cy="346" r="2.5" fill="#6A4537" style="--sx: -10px; --sy: -14px;"/>
+                            <circle class="splash-drop sd-2" cx="248" cy="346" r="2.2" fill="#E8C7A8" style="--sx: 11px; --sy: -16px;"/>
+                            <circle class="splash-drop sd-3" cx="245" cy="344" r="2" fill="#5B3426" style="--sx: 4px; --sy: -18px;"/>
+                        </g>
+
+                        <!-- Inner Double-Wall Glass Reflection -->
+                        <path d="M214 333 H276 V374 C276 386 265 395 252 395 H238 C225 395 214 386 214 374 V333 Z" fill="none" stroke="rgba(255, 255, 255, 0.75)" stroke-width="1.6"/>
+                        <!-- Cute Pastel Pink Mug Rim Accent -->
+                        <ellipse cx="245" cy="326" rx="37" ry="4.5" fill="rgba(255, 253, 249, 0.7)" stroke="#E48CA0" stroke-width="2"/>
+                        <!-- Vertical Glass Shine -->
+                        <path d="M218 338 V372" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" opacity="0.75"/>
+
+                        <!-- Cute Minimalist Engineering Badge on Mug -->
+                        <rect x="232" y="362" width="26" height="14" rx="5" fill="rgba(255, 253, 249, 0.88)" stroke="#F4B4C2" stroke-width="1.2"/>
+                        <text x="245" y="372" text-anchor="middle" font-family="Quicksand, sans-serif" font-size="8.5" font-weight="700" fill="#6A4537">&lt;/&gt;</text>
+                    </g>
+
+                    <!-- ==================== ORGANIC STEAM CURLS (Stage 4) ==================== -->
+                    <g id="steamGroup">
+                        <path class="steam-path steam-1" d="M231 316 C225 304, 237 295, 231 282" stroke="#D8B8A0" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+                        <path class="steam-path steam-2" d="M245 312 C238 298, 253 288, 246 272" stroke="#E48CA0" stroke-width="2.6" stroke-linecap="round" fill="none" opacity="0.85"/>
+                        <path class="steam-path steam-3" d="M259 316 C253 304, 265 295, 259 282" stroke="#D8B8A0" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+                    </g>
+
+                    <!-- ==================== SUBTLE FLOATING SPARKLES (Stage 4 - NO hearts) ==================== -->
+                    <g id="sparklesGroup">
+                        <!-- 4-Point Sparkle Left -->
+                        <path class="sparkle sp-1" d="M196 312 L199 319 L206 322 L199 325 L196 332 L193 325 L186 322 L193 319 Z" fill="#E48CA0"/>
+                        <!-- 4-Point Sparkle Right -->
+                        <path class="sparkle sp-2" d="M296 302 L298.5 308 L304.5 310.5 L298.5 313 L296 319 L293.5 313 L287.5 310.5 L293.5 308 Z" fill="#C79A73"/>
+                        <!-- Tiny Star Top Left -->
+                        <path class="sparkle sp-3" d="M214 274 L216 279 L221 281 L216 283 L214 288 L212 283 L207 281 L212 279 Z" fill="#F4B4C2"/>
+                        <!-- Tiny Star Right -->
+                        <path class="sparkle sp-4" d="M284 278 L285.8 282.2 L290 284 L285.8 285.8 L284 290 L282.2 285.8 L278 284 L282.2 282.2 Z" fill="#E48CA0"/>
+                    </g>
+                </svg>
+
+                <!-- Draggable Kawaii Coffee Bean -->
+                <div id="beanWrapper" class="bean-wrapper" role="button" tabindex="0" aria-label="Kahve çekirdeğini makineye sürükle">
+                    <div class="bean-inner">
+                        <svg viewBox="0 0 90 90" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <!-- Bean Body -->
+                            <ellipse cx="45" cy="46" rx="28" ry="34" transform="rotate(-14 45 46)" fill="#6A4030" stroke="#3D241C" stroke-width="3"/>
+                            <!-- Soft Highlight -->
+                            <path d="M29 30 C32 23, 39 19, 46 20" stroke="#9B6A53" stroke-width="4" stroke-linecap="round" opacity="0.65"/>
+                            <!-- Subtle Center Crease (Top & Bottom so face stays clear) -->
+                            <path d="M40 14 C42 20, 42 24, 41 28" stroke="#3D241C" stroke-width="2.6" stroke-linecap="round"/>
+                            <path d="M51 64 C50 69, 51 73, 53 77" stroke="#3D241C" stroke-width="2.6" stroke-linecap="round"/>
+                            <!-- Cute Kawaii Eyes -->
+                            <circle cx="36" cy="45" r="3.4" fill="#2A1610"/>
+                            <circle cx="35" cy="43.8" r="1.2" fill="#FFFFFF"/>
+                            <circle cx="53" cy="43" r="3.4" fill="#2A1610"/>
+                            <circle cx="52" cy="41.8" r="1.2" fill="#FFFFFF"/>
+                            <!-- Rosy Cheeks -->
+                            <ellipse cx="30" cy="50" rx="4.2" ry="2.4" fill="#F4B4C2" opacity="0.8"/>
+                            <ellipse cx="59" cy="48" rx="4.2" ry="2.4" fill="#F4B4C2" opacity="0.8"/>
+                            <!-- Cheerful Little Smile -->
+                            <path d="M41.5 49 C43.5 52.5, 47.5 52, 49 48.5" stroke="#2A1610" stroke-width="2.4" stroke-linecap="round" fill="none"/>
+                        </svg>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Subtle Status / Hint Caption -->
+    <div id="statusCaption" class="status-caption">Çekirdeği makineye sürükle</div>
+
+    <!-- Stage 4: Replay Button -->
+    <button id="replayBtn" class="replay-btn" type="button" onclick="resetExperience()">
+        <span>Tekrar Yap</span>
+        <span aria-hidden="true">↻</span>
+    </button>
+
+    <script>
+        // DOM References
+        const stageContainer = document.getElementById('stageContainer');
+        const scene = document.getElementById('scene');
+        const beanWrapper = document.getElementById('beanWrapper');
+        const hintGroup = document.getElementById('hintGroup');
+        const hopperGlow = document.getElementById('hopperGlow');
+        const machineGroup = document.getElementById('machineGroup');
+        const machineGear = document.getElementById('machineGear');
+        const groundParticles = document.getElementById('groundParticles');
+        const statusLight = document.getElementById('statusLight');
+        const coffeeStream = document.getElementById('coffeeStream');
+        const liquidLevelGroup = document.getElementById('liquidLevelGroup');
+        const splashGroup = document.getElementById('splashGroup');
+        const steamGroup = document.getElementById('steamGroup');
+        const sparklesGroup = document.getElementById('sparklesGroup');
+        const statusCaption = document.getElementById('statusCaption');
+        const celebrationHeader = document.getElementById('celebrationHeader');
+        const replayBtn = document.getElementById('replayBtn');
+
+        // Interaction State
+        let currentStage = 'idle'; // 'idle' | 'grinding' | 'brewing' | 'done'
+        let isDragging = false;
+        let activePointerId = null;
+        let dragStartX = 0;
+        let dragStartY = 0;
+        let currentTx = 0;
+        let currentTy = 0;
+        let timers = [];
+
+        function schedule(fn, delay) {
+            const id = setTimeout(fn, delay);
+            timers.push(id);
+            return id;
+        }
+
+        function clearAllTimers() {
+            timers.forEach(clearTimeout);
+            timers = [];
+        }
+
+        // Calculate Hopper Target Center in viewport pixels (generous drop zone)
+        function getHopperTarget() {
+            const rect = stageContainer.getBoundingClientRect();
+            // Hopper center in SVG (440x500) is roughly (265, 108)
+            return {
+                x: rect.left + (265 / 440) * rect.width,
+                y: rect.top + (108 / 500) * rect.height,
+                radius: Math.max(72, rect.width * 0.22)
+            };
+        }
+
+        function getBeanCenter() {
+            const rect = beanWrapper.getBoundingClientRect();
+            return {
+                x: rect.left + rect.width / 2,
+                y: rect.top + rect.height / 2
+            };
+        }
+
+        function isNearHopper() {
+            const target = getHopperTarget();
+            const bean = getBeanCenter();
+            const dist = Math.hypot(bean.x - target.x, bean.y - target.y);
+            return dist <= target.radius;
+        }
+
+        // Pointer Events for Seamless Mobile Touch & Desktop Mouse Dragging
+        beanWrapper.addEventListener('pointerdown', (e) => {
+            if (currentStage !== 'idle') return;
+            e.preventDefault();
+
+            isDragging = true;
+            activePointerId = e.pointerId;
+            beanWrapper.setPointerCapture(e.pointerId);
+            beanWrapper.classList.add('dragging');
+            beanWrapper.style.transition = 'none';
+
+            dragStartX = e.clientX - currentTx;
+            dragStartY = e.clientY - currentTy;
+        });
+
+        beanWrapper.addEventListener('pointermove', (e) => {
+            if (!isDragging || e.pointerId !== activePointerId) return;
+            e.preventDefault();
+
+            currentTx = e.clientX - dragStartX;
+            currentTy = e.clientY - dragStartY;
+            beanWrapper.style.transform = `translate3d(${currentTx}px, ${currentTy}px, 0)`;
+
+            if (isNearHopper()) {
+                hopperGlow.classList.add('active');
+            } else {
+                hopperGlow.classList.remove('active');
+            }
+        });
+
+        function handlePointerEnd(e) {
+            if (!isDragging || e.pointerId !== activePointerId) return;
+            isDragging = false;
+            activePointerId = null;
+            beanWrapper.classList.remove('dragging');
+            hopperGlow.classList.remove('active');
+
+            if (isNearHopper()) {
+                dropBeanIntoHopper();
+            } else {
+                // Smoothly snap back to resting spot on the counter
+                beanWrapper.style.transition = 'transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1)';
+                currentTx = 0;
+                currentTy = 0;
+                beanWrapper.style.transform = 'translate3d(0px, 0px, 0)';
+            }
+        }
+
+        beanWrapper.addEventListener('pointerup', handlePointerEnd);
+        beanWrapper.addEventListener('pointercancel', handlePointerEnd);
+
+        // Keyboard accessibility: pressing Enter/Space on the bean also triggers the drop
+        beanWrapper.addEventListener('keydown', (e) => {
+            if ((e.key === 'Enter' || e.key === ' ') && currentStage === 'idle') {
+                e.preventDefault();
+                dropBeanIntoHopper();
+            }
+        });
+
+        // Stage 2: Drop Bean & Grind
+        function dropBeanIntoHopper() {
+            currentStage = 'grinding';
+            hintGroup.classList.add('hidden');
+
+            // Align bean right above the hopper opening
+            const target = getHopperTarget();
+            const bean = getBeanCenter();
+            const dx = target.x - bean.x;
+            const dy = (target.y - 18) - bean.y;
+
+            currentTx += dx;
+            currentTy += dy;
+            beanWrapper.style.transition = 'transform 0.25s ease-out';
+            beanWrapper.style.transform = `translate3d(${currentTx}px, ${currentTy}px, 0)`;
+
+            schedule(() => {
+                beanWrapper.classList.add('dropping');
+            }, 180);
+
+            // Start grinding animation
+            schedule(() => {
+                beanWrapper.style.opacity = '0';
+                beanWrapper.style.pointerEvents = 'none';
+
+                machineGroup.classList.add('grinding');
+                machineGear.classList.add('spinning');
+                groundParticles.classList.add('grinding-particles');
+                statusLight.setAttribute('fill', '#F5A64A'); // Warm amber
+                statusCaption.textContent = 'Öğütülüyor...';
+
+                // After ~1.8s of grinding, move to Stage 3 (Brewing & Pouring)
+                schedule(startBrewing, 1800);
+            }, 520);
+        }
+
+        // Stage 3: Brewing & Pouring
+        function startBrewing() {
+            currentStage = 'brewing';
+
+            // Stop grinding
+            machineGroup.classList.remove('grinding');
+            machineGear.classList.remove('spinning');
+            groundParticles.classList.remove('grinding-particles');
+
+            // Turn indicator light soft green
+            statusLight.setAttribute('fill', '#8CC5A2');
+            statusCaption.textContent = 'Demleniyor...';
+
+            // Start pouring stream & splashes
+            coffeeStream.classList.add('pouring');
+            splashGroup.classList.add('splashing');
+
+            // Smoothly raise coffee level inside the glass mug over ~2.2 seconds
+            liquidLevelGroup.style.transition = 'transform 2.2s cubic-bezier(0.25, 0.46, 0.45, 0.94)';
+            liquidLevelGroup.setAttribute('transform', 'translate(0, 6)');
+
+            // After ~2.2s, stop pouring and move to Stage 4 (Zoom & Reveal)
+            schedule(startFinalReveal, 2200);
+        }
+
+        // Stage 4: Smooth Zoom-In & Celebratory Reveal
+        function startFinalReveal() {
+            currentStage = 'done';
+
+            // Stop pouring stream & splashes
+            coffeeStream.classList.remove('pouring');
+            splashGroup.classList.remove('splashing');
+            statusCaption.classList.add('hidden');
+
+            // Smoothly zoom into the steaming mug
+            schedule(() => {
+                scene.classList.add('zoomed');
+                steamGroup.classList.add('active');
+                sparklesGroup.classList.add('active');
+            }, 160);
+
+            // Reveal celebratory header & replay button
+            schedule(() => {
+                celebrationHeader.classList.add('visible');
+                replayBtn.classList.add('visible');
+            }, 780);
+        }
+
+        // Reset Experience for Replay
+        function resetExperience() {
+            clearAllTimers();
+            currentStage = 'idle';
+            isDragging = false;
+            activePointerId = null;
+
+            // Reset UI overlays
+            celebrationHeader.classList.remove('visible');
+            replayBtn.classList.remove('visible');
+            scene.classList.remove('zoomed');
+
+            // Reset steam, sparkles, stream, and machine
+            steamGroup.classList.remove('active');
+            sparklesGroup.classList.remove('active');
+            coffeeStream.classList.remove('pouring');
+            splashGroup.classList.remove('splashing');
+            machineGroup.classList.remove('grinding');
+            machineGear.classList.remove('spinning');
+            groundParticles.classList.remove('grinding-particles');
+            hopperGlow.classList.remove('active');
+            statusLight.setAttribute('fill', '#D9C7B8');
+
+            // Reset liquid level
+            liquidLevelGroup.style.transition = 'none';
+            liquidLevelGroup.setAttribute('transform', 'translate(0, 72)');
+
+            // Reset bean position & visibility
+            currentTx = 0;
+            currentTy = 0;
+            beanWrapper.classList.remove('dragging', 'dropping');
+            beanWrapper.style.transition = 'none';
+            beanWrapper.style.transform = 'translate3d(0px, 0px, 0)';
+            beanWrapper.style.opacity = '1';
+            beanWrapper.style.pointerEvents = 'auto';
+
+            // Show hint & status caption
+            hintGroup.classList.remove('hidden');
+            statusCaption.textContent = 'Çekirdeği makineye sürükle';
+            statusCaption.classList.remove('hidden');
+        }
+    </script>
+</body>
+</html>
